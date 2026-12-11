@@ -72,7 +72,23 @@ nav button .jml{font-size:12px;opacity:.7}
 .ikon.on{color:#c9962b}
 .arab{direction:rtl;text-align:right;font-family:"Amiri","Scheherazade New","Traditional Arabic","Geeza Pro","Al Nile",serif;font-size:var(--ar-size);line-height:2;margin:0 0 12px}
 .terjemah{font-size:var(--id-size);margin:0}
-.terjemah .rw{color:var(--rawi);font-weight:600}
+.terjemah .rw{color:var(--rawi);font-weight:600;font:inherit;font-weight:600;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-align:inherit}
+.terjemah .rw:hover,.terjemah .rw:focus-visible{background:var(--brand-soft);border-radius:4px;outline:none}
+#panelRawi{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);z-index:60;transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
+body.rawi-buka #panelRawi{transform:none}
+#tiraiRawi{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:59;display:none}
+@media (max-width:760px){ body.rawi-buka #tiraiRawi{display:block} }
+#panelRawi .kepala{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);padding-top:max(12px,env(safe-area-inset-top))}
+#panelRawi .kepala b{color:var(--brand);font-size:14px;letter-spacing:.3px}
+#panelRawi .badan{padding:16px;overflow:auto;flex:1}
+#panelRawi h3{margin:0 0 4px;font-size:20px;color:var(--ink)}
+#panelRawi .tingkat{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:20px;padding:2px 10px;font-size:12.5px;margin:2px 0 12px}
+#panelRawi .wafat{color:var(--muted);font-size:13.5px;margin:0 0 10px}
+#panelRawi p{line-height:1.6;margin:0 0 12px}
+#panelRawi .tombolrawi{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+#panelRawi .tombolrawi a,#panelRawi .tombolrawi button{display:block;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none;font:inherit;font-size:14px;cursor:pointer}
+#panelRawi .tombolrawi a:hover,#panelRawi .tombolrawi button:hover{border-color:var(--brand);color:var(--brand)}
+#panelRawi .catatan{font-size:12.5px;color:var(--muted)}
 mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 .halaman{display:flex;gap:6px;align-items:center;justify-content:center;margin:18px 0;max-width:980px}
 .kosong{color:var(--muted);text-align:center;padding:60px 20px;max-width:980px}
@@ -150,6 +166,12 @@ header h1 .jdl{min-width:0}
   <section id="isi"></section>
 </main>
 <div class="muat" id="muat"></div>
+<div id="tiraiRawi"></div>
+<aside id="panelRawi" aria-label="Biografi perawi" aria-hidden="true">
+  <div class="kepala"><b>BIOGRAFI PERAWI</b><button class="btn" id="tutupRawi" aria-label="Tutup">✕</button></div>
+  <div class="badan" id="isiRawi"></div>
+</aside>
+<script src="rawi.js"></script>
 
 <script>
 const KITAB = [
@@ -219,7 +241,7 @@ function info(t){ const m=$('#muat'); if(t){m.textContent=t;m.style.display='blo
 function esc(s){ return s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) }
 function rapikanTerjemah(t){
   // nama perawi ditulis dalam [kurung siku] pada data
-  return esc(t).replace(/\[([^\]]{1,80})\]/g,'<span class="rw">$1</span>');
+  return esc(t).replace(/\[([^\]]{1,80})\]/g,(m,n)=>`<button type="button" class="rw" data-rawi="${n.trim()}" title="Lihat biografi perawi">${n}</button>`);
 }
 function sorot(html, kata){
   if (!kata.length) return html;
@@ -405,8 +427,44 @@ function router(){
 window.addEventListener('hashchange', router);
 
 /* ---------- aksi ---------- */
+function bukaRawi(nama){
+  const r = window.RAWI ? RAWI.cari(nama) : null;
+  // hitung kemunculan di kitab yang sudah dimuat
+  let jml = 0; const per = [];
+  const pola = '['+nama+']';
+  for (const b of KITAB){ const d = data[b.k]; if (!d) continue;
+    let c = 0; for (const h of d) if (h[2].includes(pola)) c++;
+    if (c){ jml += c; per.push(`${b.n}: ${c.toLocaleString('id')}`); } }
+  const q = encodeURIComponent(nama);
+  let html = '';
+  if (r && r.umum){
+    html = `<h3>${esc(nama)}</h3><p>${esc(r.umum)}</p><p class="catatan">Untuk mengetahui siapa orangnya, lihat nama perawi yang disebut tepat sebelum kata ini di dalam sanad.</p>`;
+  } else if (r){
+    html = `<h3>${esc(r.n)}</h3><span class="tingkat">${esc(r.t)}</span>
+      ${r.w?`<p class="wafat">Wafat: ${esc(r.w)}</p>`:''}<p>${esc(r.b)}</p>
+      ${kunciBeda(nama,r.n)?`<p class="catatan">Tertulis di sanad: <b>${esc(nama)}</b></p>`:''}`;
+  } else {
+    html = `<h3>${esc(nama)}</h3><p>Ringkasan biografi perawi ini belum tersedia di aplikasi. Gunakan tombol di bawah untuk mencari biografinya.</p>`;
+  }
+  html += `<p class="catatan">${jml ? `Disebut dalam <b>${jml.toLocaleString('id')}</b> hadits di kitab yang sudah dimuat (${per.join(' · ')}).` : ''}</p>
+    <div class="tombolrawi">
+      <button data-go="#/cari/semua/${q}">🔎 Hadits lain yang menyebut nama ini</button>
+      <a href="https://id.wikipedia.org/w/index.php?search=${q}" target="_blank" rel="noopener">📖 Cari di Wikipedia</a>
+      <a href="https://www.google.com/search?q=${encodeURIComponent('biografi perawi hadits '+nama)}" target="_blank" rel="noopener">🌐 Cari biografi di Google</a>
+    </div>
+    <p class="catatan">Ringkasan di sini singkat. Untuk kajian, rujuk kitab rijal seperti Tahdzib al-Kamal, Tahdzib at-Tahdzib, dan al-Ishabah. Tombol Wikipedia dan Google butuh internet.</p>`;
+  $('#isiRawi').innerHTML = html; $('#isiRawi').scrollTop = 0;
+  document.body.classList.add('rawi-buka'); $('#panelRawi').setAttribute('aria-hidden','false');
+}
+function kunciBeda(a,b){ const k=s=>s.toLowerCase().replace(/[^a-z]/g,''); return k(a)!==k(b); }
+function tutupRawi(){ document.body.classList.remove('rawi-buka'); $('#panelRawi').setAttribute('aria-hidden','true'); }
+document.addEventListener('keydown', e=>{ if (e.key==='Escape') tutupRawi(); });
 document.addEventListener('click', e=>{
+  const rw = e.target.closest('[data-rawi]');
+  if (rw){ e.preventDefault(); bukaRawi(rw.dataset.rawi); return; }
+  if (e.target.closest('#tutupRawi') || e.target.id==='tiraiRawi'){ tutupRawi(); return; }
   const go = e.target.closest('[data-go]');
+  if (go && go.closest('#panelRawi')) tutupRawi();
   if (go && !go.disabled){ document.body.classList.remove('menu-buka'); location.hash = go.dataset.go; return; }
   const btn = e.target.closest('[data-aksi]'); if (!btn) return;
   const id = btn.closest('.kartu').dataset.id; const [k,n] = id.split(':');

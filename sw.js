@@ -1,7 +1,7 @@
 // Service worker: menyimpan aplikasi + data kitab di perangkat agar bisa dibuka offline.
-const SHELL = 'bs-shell-v9';
+const SHELL = 'bs-shell-v10';
 const DATA  = 'bs-data-v1';           // diisi oleh halaman (lihat index.html), tidak dihapus saat update
-const FILE_SHELL = ['./', './index.html', './manifest.webmanifest', './ikon-180.png', './ikon-192.png', './ikon-512.png', './ikon-maskable-512.png', './logo.png', './favicon.png'];
+const FILE_SHELL = ['./', './index.html', './manifest.webmanifest', './ikon-180.png', './ikon-192.png', './ikon-512.png', './ikon-maskable-512.png', './logo.png', './favicon.png', './rawi.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILE_SHELL)).then(() => self.skipWaiting()));
