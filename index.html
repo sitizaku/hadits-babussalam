@@ -90,6 +90,19 @@ body.rawi-buka #panelRawi{transform:none}
 #panelRawi .tombolrawi a:hover,#panelRawi .tombolrawi button:hover{border-color:var(--brand);color:var(--brand)}
 #panelRawi .catatan{font-size:12.5px;color:var(--muted)}
 #panelRawi .gm{margin:4px 0 14px}
+#panelRawi .bio{width:100%;border-collapse:collapse;margin:4px 0 14px;font-size:14px}
+#panelRawi .bio th{text-align:left;vertical-align:top;color:var(--muted);font-weight:600;padding:6px 10px 6px 0;width:34%;border-bottom:1px solid var(--line)}
+#panelRawi .bio td{padding:6px 0;border-bottom:1px solid var(--line);line-height:1.5}
+#panelRawi h4{margin:16px 0 6px;font-size:15px;color:var(--brand);border-bottom:2px solid var(--brand-soft);padding-bottom:4px}
+#panelRawi .nilai{border-radius:10px;padding:10px 12px;margin:6px 0 14px;border:1px solid var(--line)}
+#panelRawi .nilai .ar{font-family:'Amiri','Scheherazade New','Traditional Arabic',serif;font-size:19px;direction:rtl;text-align:right;line-height:1.8;margin-bottom:4px}
+#panelRawi .nilai b.lbl{display:inline-block;border-radius:14px;padding:2px 10px;font-size:12.5px;margin-bottom:6px;color:#fff}
+#panelRawi .d-sahabat b.lbl{background:#7a5a12}#panelRawi .d-tsiqah b.lbl{background:#1f6f54}#panelRawi .d-shaduq b.lbl{background:#2f5f9e}#panelRawi .d-dhaif b.lbl{background:#a1452c}
+#panelRawi ul.ulama{margin:4px 0 14px;padding-left:18px}#panelRawi ul.ulama li{margin:0 0 8px;line-height:1.55}
+.daftar-rawi{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.daftar-rawi button{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card,var(--bg));color:var(--ink);cursor:pointer;font:inherit}
+.daftar-rawi button:hover{border-color:var(--brand)}.daftar-rawi b{display:block;color:var(--rawi)}.daftar-rawi span{font-size:12.5px;color:var(--muted)}
+.cari-rawi{width:100%;max-width:420px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink);margin:6px 0 14px}
 #panelRawi .gm>b{color:var(--ink);font-size:14.5px}
 #panelRawi .gm-isi{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #panelRawi .nm-kecil,#panelRawi .nm-polos{font:inherit;font-size:13px;padding:3px 9px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--rawi);font-weight:600;cursor:pointer}
@@ -296,6 +309,7 @@ function renderNav(aktif){
   $('#nav').innerHTML = `
     <button data-go="#/" class="${aktif==='beranda'?'aktif':''}"><span>Beranda</span></button>
     <button data-go="#/simpan" class="${aktif==='simpan'?'aktif':''}"><span>★ Tersimpan</span><span class="jml">${tanda.length}</span></button>
+    <button data-go="#/perawi" class="${aktif==='perawi'?'aktif':''}"><span>👤 Biografi Perawi</span><span class="jml">${window.RAWI?RAWI.semua().length:''}</span></button>
     <h2>Kitab</h2>
     ${KITAB.map(b=>`<button data-go="#/kitab/${b.k}/1" class="${aktif===b.k?'aktif':''}"><span>${b.n}</span><span class="jml">${data[b.k]?data[b.k].length.toLocaleString('id'):''}</span></button>`).join('')}`;
 }
@@ -460,6 +474,7 @@ function router(){
   }
   if (p[0]==='cari' && p[2]) return cari(NAMA[p[1]]?p[1]:'semua', p[2], +p[3]||1);
   if (p[0]==='simpan') return halamanSimpan();
+  if (p[0]==='perawi') return halamanPerawi(p[1]||'');
   beranda();
 }
 window.addEventListener('hashchange', router);
@@ -501,17 +516,19 @@ function bukaRawi(nama, mundur){
   let html = '';
   if (r && r.umum){
     html = `<h3>${esc(nama)}</h3><p>${esc(r.umum)}</p><p class="catatan">Untuk mengetahui siapa orangnya, lihat nama perawi yang disebut tepat sebelum kata ini di dalam sanad.</p>`;
+  } else if (r && r.ambigu){
+    html = `<h3>${esc(nama)}</h3><span class="tingkat">Nama ini bisa merujuk ke beberapa perawi</span><p>${esc(r.ambigu.ket)}</p>
+      ${r.ambigu.pilih.length?`<div class="gm"><b>Kemungkinan yang dimaksud</b><div class="gm-isi">${r.ambigu.pilih.map(n=>`<button class="nm-kecil" data-rawi="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`:''}`;
   } else if (r){
-    html = `<h3>${esc(r.n)}</h3><span class="tingkat">${esc(r.t)}</span>
-      ${r.w?`<p class="wafat">Wafat: ${esc(r.w)}</p>`:''}<p>${esc(r.b)}</p>
-      ${kunciBeda(nama,r.n)?`<p class="catatan">Tertulis di sanad: <b>${esc(nama)}</b></p>`:''}`;
+    html = bioLengkap(r) + (kunciBeda(nama,r.n)?`<p class="catatan">Tertulis di sanad: <b>${esc(nama)}</b></p>`:'');
   } else {
     html = `<h3>${esc(nama)}</h3><p class="catatan">Ringkasan riwayat hidup perawi ini belum ditulis di aplikasi, tetapi jalur periwayatannya bisa ditelusuri di bawah ini.</p>`;
   }
   if (!(r && r.umum)){
     const gm = guruMurid(nama);
-    html += daftarNama(gm.guru, 'Guru-gurunya', '(ia meriwayatkan dari mereka · angka = jumlah hadits)')
-         +  daftarNama(gm.murid, 'Murid-muridnya', '(mereka meriwayatkan darinya)');
+    if (gm.guru.length || gm.murid.length) html += `<h4>Jalur dalam sanad di aplikasi ini</h4>`;
+    html += daftarNama(gm.guru, 'Meriwayatkan dari', '(angka = jumlah hadits di kitab yang sudah dimuat)')
+         +  daftarNama(gm.murid, 'Diriwayatkan oleh', '');
   }
   html += `<p class="catatan">${jml ? `Disebut dalam <b>${jml.toLocaleString('id')}</b> hadits di kitab yang sudah dimuat (${per.join(' · ')}).` : ''}</p>
     <div class="tombolrawi">
@@ -519,7 +536,7 @@ function bukaRawi(nama, mundur){
       <a href="https://id.wikipedia.org/w/index.php?search=${q}" target="_blank" rel="noopener">📖 Cari di Wikipedia</a>
       <a href="https://www.google.com/search?q=${encodeURIComponent('biografi perawi hadits '+nama)}" target="_blank" rel="noopener">🌐 Cari biografi di Google</a>
     </div>
-    <p class="catatan">Ringkasan di sini singkat. Untuk kajian, rujuk kitab rijal seperti Tahdzib al-Kamal, Tahdzib at-Tahdzib, dan al-Ishabah. Tombol Wikipedia dan Google butuh internet.</p>`;
+    <p class="catatan">Biografi disusun dari kitab-kitab rijal: Tahdzib al-Kamal (al-Mizzi), Siyar A'lam an-Nubala' (adz-Dzahabi), Tahdzib at-Tahdzib, Taqrib at-Tahdzib, dan al-Ishabah (Ibnu Hajar). Tahun yang diperselisihkan ditulis apa adanya. Untuk kajian ilmiah, cocokkan dengan kitab aslinya. Tombol Wikipedia dan Google butuh internet.</p>`;
   if (riwayatRawi.length>1) html = `<button class="btn" id="kembaliRawi" style="margin:0 8px 12px 0">‹ ${esc(riwayatRawi[riwayatRawi.length-2])}</button>` + html;
   if (sanadTerakhir) html = `<button class="btn" id="kembaliSanad" style="margin-bottom:12px">‹ Kembali ke pohon sanad</button>` + html;
   judulPanel('BIOGRAFI PERAWI'); panel(html, false);
@@ -603,6 +620,42 @@ function bukaPohonGabung(hasil){
     <p class="catatan">Gabungan jalur ${daftar.length} hadits dari hasil pencarian${hasil.length>POHON_MAKS?` (dari ${hasil.length.toLocaleString('id')} hasil, ditampilkan ${POHON_MAKS} teratas)`:''}. Dari Nabi ﷺ bercabang ke para sahabat, lalu turun ke para perawi sampai penyusun kitab (✎). Perawi yang sama digabung menjadi satu cabang.</p>
     <ul class="pohon"><li><span class="simpul"><span class="nm akar">Rasulullah ﷺ</span></span>${gambar(akar)}</li></ul>`;
   judulPanel('POHON SANAD'); panel(html, true);
+}
+function bioLengkap(r){
+  const baris = [['Nama lengkap',r.nl],['Kunyah',r.ku],['Julukan (laqab)',r.lq],['Lahir',r.lh],['Wafat',r.w],
+    ['Thabaqah',r.th],['Tempat tinggal',r.tg],['Rihlah (perjalanan ilmu)',r.rh]].filter(x=>x[1]);
+  const tombol = n => /^(Rasulullah|Imam )/.test(n) ? `<span class="nm-polos">${esc(n)}</span>` : `<button class="nm-kecil" data-rawi="${esc(n)}">${esc(n)}</button>`;
+  const lbl = (RAWI.DERAJAT||{})[r.d] || '';
+  let h = `<h3>${esc(r.n)}</h3><span class="tingkat">${esc(r.t)}</span>`;
+  if (baris.length) h += `<h4>Identitas</h4><table class="bio">${baris.map(([a,b])=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table>`;
+  if (r.b) h += `<h4>Riwayat hidup</h4><p>${esc(r.b)}</p>`;
+  h += `<h4>Kedudukan sebagai perawi</h4><div class="nilai d-${r.d||'tsiqah'}">${lbl?`<b class="lbl">${esc(lbl)}</b>`:''}
+    ${r.ah?`<div class="ar" lang="ar">${esc(r.ah)}</div><div>${esc(r.kes||'')} <span class="catatan">— Ibnu Hajar, Taqrib at-Tahdzib</span></div>`
+      : (r.d==='sahabat'?`<div>${esc(RAWI.SAHABAT_ADIL)}</div>`:'')}</div>`;
+  if (r.p && r.p.length) h += `<h4>Penilaian para ulama</h4><ul class="ulama">${r.p.map(([u,t])=>`<li><b>${esc(u)}:</b> ${esc(t)}</li>`).join('')}</ul>`;
+  if (r.g && r.g.length) h += `<div class="gm"><b>Guru-guru utama</b> <span class="catatan">(menurut kitab rijal)</span><div class="gm-isi">${r.g.map(tombol).join('')}</div></div>`;
+  if (r.m && r.m.length) h += `<div class="gm"><b>Murid-murid utama</b> <span class="catatan">(menurut kitab rijal)</span><div class="gm-isi">${r.m.map(tombol).join('')}</div></div>`;
+  return h;
+}
+function halamanPerawi(q){
+  renderNav('perawi');
+  const semua = window.RAWI ? RAWI.semua() : [];
+  const grup = [['sahabat','Para Sahabat'],['t1','Tabi\'in (thabaqah 2–5)'],['t2','Atba\'ut tabi\'in dan sesudahnya (thabaqah 6–11)']];
+  const kel = r => r.d==='sahabat' ? 'sahabat' : (parseInt(r.th)||0) <= 5 ? 't1' : 't2';
+  isi.innerHTML = `<div class="bar"><h2>👤 Biografi Perawi Hadits</h2><span class="info">${semua.length} perawi</span></div>
+    <p class="catatan" style="margin-top:0">Nama lengkap, kunyah, julukan, tahun lahir dan wafat, tempat tinggal, rihlah, guru dan murid, serta penilaian para ulama (jarh wa ta'dil). Klik nama untuk membuka biografinya. Nama perawi di dalam hadits juga bisa diklik.</p>
+    <input class="cari-rawi" id="cariRawi" type="search" placeholder="Saring nama, mis. Zuhri, Bashrah, Abu Hurairah…" value="${esc(q)}">
+    <div id="hasilRawi"></div>`;
+  const tampil = () => {
+    const t = $('#cariRawi').value.toLowerCase().trim();
+    const cocok = r => !t || [r.n, r.nl, r.ku, r.lq, r.tg, r.t, ...(r.k||[])].join(' ').toLowerCase().includes(t);
+    $('#hasilRawi').innerHTML = grup.map(([g,j])=>{
+      const a = semua.filter(r=>kel(r)===g && cocok(r)).sort((x,y)=>(parseInt(x.th)||0)-(parseInt(y.th)||0) || x.n.localeCompare(y.n));
+      return a.length ? `<h3 style="margin:18px 0 8px">${j} <span class="catatan">(${a.length})</span></h3><div class="daftar-rawi">${a.map(r=>
+        `<button data-rawi="${esc(r.n)}"><b>${esc(r.n)}</b><span>${esc(r.t)}${r.w?' · w. '+esc(r.w.split(/[,;(]/)[0]):''}</span></button>`).join('')}</div>` : '';
+    }).join('') || '<div class="kosong">Tidak ada perawi yang cocok.</div>';
+  };
+  $('#cariRawi').addEventListener('input', tampil); tampil();
 }
 function kunciBeda(a,b){ const k=s=>s.toLowerCase().replace(/[^a-z]/g,''); return k(a)!==k(b); }
 function tutupRawi(){ sanadTerakhir = null; riwayatRawi = []; document.body.classList.remove('rawi-buka'); $('#panelRawi').setAttribute('aria-hidden','true'); }
