@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pondok Pesantren Babussalam Tempurejo, Jember, Jawa Timur — Hadits 9 Imam</title>
+<title>Pondok Pesantren Babussalam Tempurejo Jember Jawa Timur — Hadits 9 Imam</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikon-180.png">
 <link rel="icon" href="ikon-192.png">
@@ -79,6 +79,8 @@ nav{padding-top:max(10px,env(safe-area-inset-top))}
 .offline.galat{background:#fde8e4;color:#8a2a17}
 #menu{display:none}
 header h1{cursor:pointer}
+.pondok{text-align:center;background:var(--brand);color:#fff;border-radius:12px;padding:14px 12px;margin:0 0 14px;font-weight:700;font-size:19px;line-height:1.4}
+.pondok small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:4px}
 #tirai{display:none}
 @media (max-width:760px){
   header{padding:8px 12px;gap:8px}
@@ -108,7 +110,7 @@ header h1{cursor:pointer}
 <body>
 <header>
   <button class="btn" id="menu" aria-label="Buka menu kitab">☰ Menu</button>
-  <h1 data-go="#/" title="Ke Beranda">PP Babussalam Tempurejo<small>Jember, Jawa Timur · Hadits 9 Imam</small></h1>
+  <h1 data-go="#/" title="Ke Beranda">Babussalam<small>Pondok Pesantren Babussalam Tempurejo Jember Jawa Timur</small></h1>
   <form class="cari" id="formCari">
     <input id="q" type="search" placeholder="Cari kata Indonesia atau Arab, mis. penjara orang mukmin / سجن المؤمن" autocomplete="off">
     <select id="lingkup" title="Cakupan pencarian">
@@ -229,6 +231,7 @@ function renderNav(aktif){
 function beranda(){
   renderNav('beranda');
   isi.innerHTML = `<div class="beranda">
+    <div class="pondok">Pondok Pesantren Babussalam<br>Tempurejo Jember Jawa Timur<small>Hadits 9 Imam · Arab · Terjemah Indonesia</small></div>
     <h2 style="margin:0">Assalamu'alaikum</h2>
     <p style="color:var(--muted);margin:4px 0 0">Kumpulan hadits dari sembilan kitab induk, lengkap dengan teks Arab dan terjemah bahasa Indonesia. Bisa dipakai tanpa internet.</p>
     <div id="statusOffline"></div>
