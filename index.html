@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Babussalam — Hadits 9 Imam, Arab & Terjemah Indonesia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" href="ikon-192.png">
+<meta name="theme-color" content="#1f6f54">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Babussalam">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --bg:#f7f5ef; --panel:#ffffff; --ink:#1d2622; --muted:#66706b; --line:#e3dfd3;
+  --brand:#1f6f54; --brand-soft:#e3f0ea; --mark:#fff0b3; --rawi:#1f6f54;
+  --ar-size:26px; --id-size:16px;
+}
+body.gelap{
+  --bg:#121614; --panel:#1a201d; --ink:#e6ebe8; --muted:#94a19a; --line:#2b3430;
+  --brand:#5cc49b; --brand-soft:#1f2f28; --mark:#5a4a12; --rawi:#7fd3b0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:18px;margin:0;color:var(--brand);white-space:nowrap}
+header h1 small{color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+.cari{flex:1;display:flex;gap:6px;min-width:280px}
+.cari input{flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px}
+.cari select{padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.utama{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.alat{display:flex;gap:6px}
+main{flex:1;display:flex;min-height:0}
+nav{width:240px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px}
+nav h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 8px 6px}
+nav button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink)}
+nav button:hover{background:var(--brand-soft)}
+nav button.aktif{background:var(--brand);color:#fff}
+nav button .jml{font-size:12px;opacity:.7}
+#isi{flex:1;overflow:auto;padding:20px 28px 60px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.bar h2{margin:0;font-size:22px;flex:1;min-width:200px}
+.bar .info{color:var(--muted);font-size:14px}
+.bar input[type=number]{width:110px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.kartu{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:14px;max-width:980px}
+.kartu .kepala{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.lencana{background:var(--brand-soft);color:var(--brand);font-weight:600;font-size:13px;padding:3px 10px;border-radius:99px}
+.kepala .sp{flex:1}
+.ikon{border:0;background:none;color:var(--muted);padding:4px 8px;border-radius:6px;font-size:13px}
+.ikon:hover{background:var(--brand-soft);color:var(--brand)}
+.ikon.on{color:#c9962b}
+.arab{direction:rtl;text-align:right;font-family:"Amiri","Scheherazade New","Traditional Arabic","Geeza Pro","Al Nile",serif;font-size:var(--ar-size);line-height:2;margin:0 0 12px}
+.terjemah{font-size:var(--id-size);margin:0}
+.terjemah .rw{color:var(--rawi);font-weight:600}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.halaman{display:flex;gap:6px;align-items:center;justify-content:center;margin:18px 0;max-width:980px}
+.kosong{color:var(--muted);text-align:center;padding:60px 20px;max-width:980px}
+.beranda{max-width:980px}
+.beranda .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:16px}
+.beranda .grid button{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--ink)}
+.beranda .grid button:hover{border-color:var(--brand)}
+.beranda .grid b{display:block;font-size:16px;color:var(--brand)}
+.beranda .grid span{font-size:13px;color:var(--muted)}
+.muat{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;display:none;z-index:9}
+.catatan{font-size:13px;color:var(--muted);margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+header{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+#isi{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+nav{padding-top:max(10px,env(safe-area-inset-top))}
+.offline{display:flex;align-items:center;gap:10px;background:var(--brand-soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:14px 0 0;font-size:14px}
+.offline .bar-luar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden;min-width:60px}
+.offline .bar-dalam{height:100%;background:var(--brand);width:0;transition:width .3s}
+.offline.siap{color:var(--brand);font-weight:600}
+.offline.galat{background:#fde8e4;color:#8a2a17}
+#menu{display:none}
+header h1{cursor:pointer}
+#tirai{display:none}
+@media (max-width:760px){
+  header{padding:8px 12px;gap:8px}
+  header h1 small{display:none}
+  #menu{display:inline-block;padding:7px 10px}
+  header h1{font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .alat .btn{padding:7px 9px}
+  .cari{order:5;flex:0 0 100%;min-width:0}
+  .cari input{min-width:0;font-size:16px}
+  .cari select{max-width:96px;min-width:0}
+  .cari .btn{padding:8px 12px}
+  nav{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;z-index:20;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25)}
+  body.menu-buka nav{transform:none}
+  body.menu-buka #tirai{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
+  nav button{padding:12px 12px;font-size:16px}
+  #isi{padding:12px}
+  .kartu{padding:14px}
+  .arab{font-size:calc(var(--ar-size) - 4px)}
+  .bar h2{font-size:19px}
+  .halaman{flex-wrap:wrap}
+  .halaman .btn{padding:10px 12px}
+  .halaman .info{order:-1;width:100%;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){nav{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <button class="btn" id="menu" aria-label="Buka menu kitab">☰ Menu</button>
+  <h1 data-go="#/" title="Ke Beranda">Babussalam<small>Hadits 9 Imam · Arab · Terjemah Indonesia</small></h1>
+  <form class="cari" id="formCari">
+    <input id="q" type="search" placeholder="Cari kata Indonesia atau Arab, mis. penjara orang mukmin / سجن المؤمن" autocomplete="off">
+    <select id="lingkup" title="Cakupan pencarian">
+      <option value="semua">Semua kitab</option>
+    </select>
+    <button class="btn utama" type="submit">Cari</button>
+  </form>
+  <div class="alat">
+    <button class="btn" id="kecil" title="Perkecil huruf">A−</button>
+    <button class="btn" id="besar" title="Perbesar huruf">A+</button>
+    <button class="btn" id="tema" title="Mode gelap/terang">◐</button>
+  </div>
+</header>
+<main>
+  <div id="tirai"></div>
+  <nav id="nav"></nav>
+  <section id="isi"></section>
+</main>
+<div class="muat" id="muat"></div>
+
+<script>
+const KITAB = [
+  {k:'bukhari',    n:'Shahih Bukhari',   imam:'Imam al-Bukhari (w. 256 H)'},
+  {k:'muslim',     n:'Shahih Muslim',    imam:'Imam Muslim (w. 261 H)'},
+  {k:'abu-daud',   n:'Sunan Abu Daud',   imam:'Imam Abu Daud (w. 275 H)'},
+  {k:'tirmidzi',   n:'Sunan Tirmidzi',   imam:'Imam at-Tirmidzi (w. 279 H)'},
+  {k:'nasai',      n:'Sunan Nasa\'i',    imam:'Imam an-Nasa\'i (w. 303 H)'},
+  {k:'ibnu-majah', n:'Sunan Ibnu Majah', imam:'Imam Ibnu Majah (w. 273 H)'},
+  {k:'ahmad',      n:'Musnad Ahmad',     imam:'Imam Ahmad bin Hanbal (w. 241 H)'},
+  {k:'malik',      n:'Muwaththa\' Malik',imam:'Imam Malik bin Anas (w. 179 H)'},
+  {k:'darimi',     n:'Sunan Darimi',     imam:'Imam ad-Darimi (w. 255 H)'},
+];
+const NAMA = Object.fromEntries(KITAB.map(b=>[b.k,b.n]));
+const PER_HAL = 20;
+const data = {};            // k -> [[no, arab, id, arabNorm, idLower]]
+const tunggu = {};          // k -> {resolve, promise}
+const $ = s => document.querySelector(s);
+const isi = $('#isi');
+
+/* ---------- penyimpanan ---------- */
+const simpan = {
+  get(k, d){ try{ return JSON.parse(localStorage.getItem('h9.'+k)) ?? d }catch{ return d } },
+  set(k, v){ localStorage.setItem('h9.'+k, JSON.stringify(v)) }
+};
+let tanda = simpan.get('tanda', []);   // ["bukhari:1", ...]
+let ukuran = simpan.get('ukuran', 0);
+if (simpan.get('gelap', false)) document.body.classList.add('gelap');
+function terapkanUkuran(){
+  document.documentElement.style.setProperty('--ar-size', (26+ukuran*2)+'px');
+  document.documentElement.style.setProperty('--id-size', (16+ukuran)+'px');
+}
+terapkanUkuran();
+
+/* ---------- normalisasi Arab ---------- */
+function normArab(s){
+  return s.replace(/[ً-ٰٟـۖ-ۭ]/g,'')
+          .replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+          .replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ');
+}
+const adaArab = s => /[؀-ۿ]/.test(s);
+// ejaan Indonesia: mu`min / mu'min -> mukmin, abaikan tanda petik
+function normId(s){
+  return s.toLowerCase().replace(/[`'’‘]/g,'').replace(/\bmumin/g,'mukmin').replace(/\s+/g,' ');
+}
+
+/* ---------- memuat data kitab (file:// aman, lewat <script>) ---------- */
+window.__muatKitab = (k, rows) => {
+  data[k] = rows.map(r => [r[0], r[1], r[2], null, null]);
+  tunggu[k] && tunggu[k].resolve();
+};
+function muat(k){
+  if (data[k]) return Promise.resolve();
+  if (tunggu[k]) return tunggu[k].promise;
+  let resolve, reject;
+  const promise = new Promise((a,b)=>{resolve=a;reject=b});
+  tunggu[k] = {resolve, promise};
+  const s = document.createElement('script');
+  s.src = 'data/'+k+'.js';
+  s.onerror = () => { delete tunggu[k]; reject(new Error('Gagal memuat '+k)); };
+  document.head.appendChild(s);
+  return promise;
+}
+function info(t){ const m=$('#muat'); if(t){m.textContent=t;m.style.display='block'} else m.style.display='none' }
+
+/* ---------- tampilan ---------- */
+function esc(s){ return s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) }
+function rapikanTerjemah(t){
+  // nama perawi ditulis dalam [kurung siku] pada data
+  return esc(t).replace(/\[([^\]]{1,80})\]/g,'<span class="rw">$1</span>');
+}
+function sorot(html, kata){
+  if (!kata.length) return html;
+  const re = new RegExp('('+kata.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+  return html.split(/(<[^>]+>)/).map(p => p.startsWith('<') ? p : p.replace(re,'<mark>$1</mark>')).join('');
+}
+function kartu(k, h, kataId){
+  const id = k+':'+h[0];
+  const on = tanda.includes(id);
+  return `<article class="kartu" data-id="${id}">
+    <div class="kepala">
+      <span class="lencana">${esc(NAMA[k])} · No. ${h[0]}</span><span class="sp"></span>
+      <button class="ikon" data-aksi="salin">Salin</button>
+      <button class="ikon ${on?'on':''}" data-aksi="tanda">${on?'★ Tersimpan':'☆ Simpan'}</button>
+    </div>
+    <p class="arab">${esc(h[1])}</p>
+    <p class="terjemah">${sorot(rapikanTerjemah(h[2]), kataId||[])}</p>
+  </article>`;
+}
+
+function renderNav(aktif){
+  $('#nav').innerHTML = `
+    <button data-go="#/" class="${aktif==='beranda'?'aktif':''}"><span>Beranda</span></button>
+    <button data-go="#/simpan" class="${aktif==='simpan'?'aktif':''}"><span>★ Tersimpan</span><span class="jml">${tanda.length}</span></button>
+    <h2>Kitab</h2>
+    ${KITAB.map(b=>`<button data-go="#/kitab/${b.k}/1" class="${aktif===b.k?'aktif':''}"><span>${b.n}</span><span class="jml">${data[b.k]?data[b.k].length.toLocaleString('id'):''}</span></button>`).join('')}`;
+}
+
+function beranda(){
+  renderNav('beranda');
+  isi.innerHTML = `<div class="beranda">
+    <h2 style="margin:0">Assalamu'alaikum</h2>
+    <p style="color:var(--muted);margin:4px 0 0">Kumpulan hadits dari sembilan kitab induk, lengkap dengan teks Arab dan terjemah bahasa Indonesia. Bisa dipakai tanpa internet.</p>
+    <div id="statusOffline"></div>
+    <div class="grid">${KITAB.map(b=>`<button data-go="#/kitab/${b.k}/1"><b>${b.n}</b><span>${b.imam}</span></button>`).join('')}</div>
+    <p class="catatan">Contoh pencarian: <a href="#/cari/semua/${encodeURIComponent('سجن المؤمن')}">سجن المؤمن</a> ·
+      <a href="#/cari/semua/${encodeURIComponent('penjara orang mukmin')}">penjara orang mukmin</a> ·
+      <a href="#/cari/semua/niat">niat</a>.<br>
+      Sumber data: proyek terbuka <i>gadingnst/hadith-api</i> (teks dari tafsirq.com). Penomoran mengikuti data tersebut dan bisa berbeda dari cetakan lain.
+      Derajat hadits tidak tercantum. Untuk keperluan fatwa/hukum, rujuklah kitab aslinya dan para ulama.</p>
+  </div>`;
+  tampilOffline();
+}
+
+/* ---------- mode offline (simpan semua kitab di perangkat) ---------- */
+const CACHE_DATA = 'bs-data-v1';
+let offline = {status:'cek', selesai:0, nama:''};   // cek | unduh | siap | galat | takdidukung
+function tampilOffline(){
+  const el = document.getElementById('statusOffline'); if (!el) return;
+  const o = offline;
+  if (o.status==='takdidukung'){ el.innerHTML=''; return; }
+  if (o.status==='siap'){ el.innerHTML = `<div class="offline siap">✓ Siap offline: ke-9 kitab tersimpan di perangkat ini. Aplikasi bisa dibuka tanpa internet.</div>`; return; }
+  if (o.status==='galat'){ el.innerHTML = `<div class="offline galat">Penyimpanan offline terhenti (${o.selesai}/9 kitab): ${esc(o.pesan||'')}. Buka lagi aplikasi saat ada internet untuk melanjutkan.</div>`; return; }
+  const pct = Math.round(o.selesai/KITAB.length*100);
+  el.innerHTML = `<div class="offline"><span>${o.status==='cek'?'Memeriksa penyimpanan…':`Menyimpan untuk offline ${o.selesai}/9 ${o.nama?'· '+esc(o.nama):''}`}</span>
+    <span class="bar-luar"><span class="bar-dalam" style="width:${pct}%"></span></span><span>${pct}%</span></div>`;
+}
+function setOffline(x){ Object.assign(offline,x); tampilOffline();
+  if (offline.status==='unduh') info(`Menyimpan untuk offline: ${offline.selesai}/9 kitab…`);
+  else if (offline.status!=='cek') info(); }
+async function siapkanOffline(){
+  if (!('serviceWorker' in navigator) || !window.caches || !window.isSecureContext){ setOffline({status:'takdidukung'}); return; }
+  try{
+    await navigator.serviceWorker.register('sw.js');
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+    const c = await caches.open(CACHE_DATA);
+    let selesai = 0;
+    for (const b of KITAB){
+      const url = 'data/'+b.k+'.js';
+      if (!(await c.match(url))){
+        setOffline({status:'unduh', selesai, nama:b.n});
+        const res = await fetch(url, {cache:'no-store'});
+        if (!res.ok) throw new Error('gagal mengambil '+b.n);
+        await c.put(url, res);
+      }
+      selesai++;
+      if (offline.status==='unduh') setOffline({selesai});
+    }
+    setOffline({status:'siap', selesai:KITAB.length, nama:''});
+  }catch(e){
+    setOffline({status:'galat', pesan: e && e.name==='QuotaExceededError' ? 'memori perangkat penuh' : (e.message||'koneksi terputus')});
+  }
+}
+
+async function bukaKitab(k, hal, nomor){
+  renderNav(k);
+  if (!data[k]){ info('Memuat '+NAMA[k]+'…'); try{ await muat(k) } catch(e){ info(); isi.innerHTML=`<div class="kosong">${esc(e.message)}</div>`; return } info(); renderNav(k); }
+  const rows = data[k];
+  if (nomor){ const i = rows.findIndex(r=>r[0]>=nomor); hal = i<0 ? Math.ceil(rows.length/PER_HAL) : Math.floor(i/PER_HAL)+1; }
+  const total = Math.ceil(rows.length/PER_HAL);
+  hal = Math.min(Math.max(1, hal||1), total);
+  const bagian = rows.slice((hal-1)*PER_HAL, hal*PER_HAL);
+  isi.innerHTML = `
+    <div class="bar">
+      <h2>${esc(NAMA[k])}</h2>
+      <span class="info">${rows.length.toLocaleString('id')} hadits · No. ${rows[0][0]}–${rows[rows.length-1][0]}</span>
+      <form id="lompat" style="display:flex;gap:6px"><input type="number" min="1" placeholder="No. hadits" id="noLompat"><button class="btn">Buka</button></form>
+    </div>
+    ${bagian.map(h=>kartu(k,h)).join('')}
+    ${pager(hal,total,p=>'#/kitab/'+k+'/'+p)}`;
+  $('#lompat').onsubmit = e => { e.preventDefault(); const n=+$('#noLompat').value; if(n) location.hash='#/kitab/'+k+'/no/'+n; };
+  if (nomor){ const el=isi.querySelector(`[data-id="${k}:${nomor}"]`) || isi.querySelector('.kartu'); el && el.scrollIntoView({block:'start'}); el && (el.style.borderColor='var(--brand)'); }
+  else isi.scrollTop = 0;
+}
+
+function pager(hal,total,url){
+  if (total<=1) return '';
+  return `<div class="halaman">
+    <button class="btn" ${hal<=1?'disabled':''} data-go="${url(1)}">« Awal</button>
+    <button class="btn" ${hal<=1?'disabled':''} data-go="${url(hal-1)}">‹ Sebelumnya</button>
+    <span class="info" style="padding:0 10px">Halaman ${hal} dari ${total}</span>
+    <button class="btn" ${hal>=total?'disabled':''} data-go="${url(hal+1)}">Berikutnya ›</button>
+    <button class="btn" ${hal>=total?'disabled':''} data-go="${url(total)}">Akhir »</button>
+  </div>`;
+}
+
+let hasilTerakhir = {kunci:'', hasil:[]};
+async function cari(lingkup, q, hal){
+  renderNav(lingkup==='semua'?'':lingkup);
+  $('#q').value = q; $('#lingkup').value = lingkup;
+  const daftar = lingkup==='semua' ? KITAB.map(b=>b.k) : [lingkup];
+  const kunci = lingkup+'|'+q;
+  if (hasilTerakhir.kunci !== kunci){
+    for (let i=0;i<daftar.length;i++){
+      if (!data[daftar[i]]){ info(`Memuat ${NAMA[daftar[i]]} (${i+1}/${daftar.length})…`); try{ await muat(daftar[i]) }catch(e){} }
+    }
+    info('Mencari…'); await new Promise(r=>setTimeout(r,10));
+    const ar = adaArab(q);
+    const kata = (ar ? normArab(q) : normId(q)).trim().split(/\s+/).filter(Boolean);
+    const frasa = kata.join(' ');
+    const hasil = [];
+    for (const k of daftar){
+      for (const h of (data[k]||[])){
+        let teks;
+        if (ar){ teks = h[3] ??= normArab(h[1]); }
+        else   { teks = h[4] ??= normId(h[2]); }
+        if (kata.every(w=>teks.includes(w))){
+          hasil.push({k, h, skor: teks.includes(frasa) ? 0 : 1});
+        }
+      }
+    }
+    hasil.sort((a,b)=>a.skor-b.skor);
+    hasilTerakhir = {kunci, hasil, kataId: ar ? [] : kata};
+    info(); renderNav(lingkup==='semua'?'':lingkup);
+  }
+  const {hasil, kataId} = hasilTerakhir;
+  const total = Math.max(1, Math.ceil(hasil.length/PER_HAL));
+  hal = Math.min(Math.max(1,hal||1), total);
+  const perKitab = {}; hasil.forEach(r=>perKitab[r.k]=(perKitab[r.k]||0)+1);
+  isi.innerHTML = `
+    <div class="bar"><h2>Hasil pencarian: “${esc(q)}”</h2>
+      <span class="info">${hasil.length.toLocaleString('id')} hadits ditemukan${lingkup==='semua'?'':' di '+esc(NAMA[lingkup])}</span></div>
+    ${hasil.length ? `<p class="info" style="margin-top:-8px">${Object.entries(perKitab).map(([k,n])=>`${esc(NAMA[k])}: ${n}`).join(' · ')}</p>` : ''}
+    ${hasil.length ? hasil.slice((hal-1)*PER_HAL, hal*PER_HAL).map(r=>kartu(r.k, r.h, kataId)).join('')
+                   : `<div class="kosong">Tidak ada hadits yang cocok. Coba kata lain, atau ketik dalam huruf Arab tanpa harakat.</div>`}
+    ${pager(hal,total,p=>'#/cari/'+lingkup+'/'+encodeURIComponent(q)+'/'+p)}`;
+  isi.scrollTop = 0;
+}
+
+async function halamanSimpan(){
+  renderNav('simpan');
+  const butuh = [...new Set(tanda.map(t=>t.split(':')[0]))];
+  for (const k of butuh){ if(!data[k]){ info('Memuat '+NAMA[k]+'…'); try{await muat(k)}catch(e){} } }
+  info();
+  const item = tanda.map(t=>{ const [k,n]=t.split(':'); const h=(data[k]||[]).find(r=>r[0]==n); return h && {k,h} }).filter(Boolean);
+  isi.innerHTML = `<div class="bar"><h2>★ Hadits Tersimpan</h2><span class="info">${item.length} hadits</span></div>
+    ${item.length ? item.map(r=>kartu(r.k,r.h)).join('') : '<div class="kosong">Belum ada hadits yang disimpan. Tekan “☆ Simpan” pada hadits mana pun.</div>'}`;
+  renderNav('simpan');
+}
+
+/* ---------- router ---------- */
+function router(){
+  const p = location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent);
+  if (p[0]==='kitab' && NAMA[p[1]]){
+    if (p[2]==='no') return bukaKitab(p[1], 1, +p[3]);
+    return bukaKitab(p[1], +p[2]||1);
+  }
+  if (p[0]==='cari' && p[2]) return cari(NAMA[p[1]]?p[1]:'semua', p[2], +p[3]||1);
+  if (p[0]==='simpan') return halamanSimpan();
+  beranda();
+}
+window.addEventListener('hashchange', router);
+
+/* ---------- aksi ---------- */
+document.addEventListener('click', e=>{
+  const go = e.target.closest('[data-go]');
+  if (go && !go.disabled){ document.body.classList.remove('menu-buka'); location.hash = go.dataset.go; return; }
+  const btn = e.target.closest('[data-aksi]'); if (!btn) return;
+  const id = btn.closest('.kartu').dataset.id; const [k,n] = id.split(':');
+  const h = data[k].find(r=>r[0]==n);
+  if (btn.dataset.aksi==='tanda'){
+    tanda = tanda.includes(id) ? tanda.filter(t=>t!==id) : [...tanda, id];
+    simpan.set('tanda', tanda);
+    const on = tanda.includes(id); btn.classList.toggle('on',on); btn.textContent = on?'★ Tersimpan':'☆ Simpan';
+    const nb = document.querySelector('nav [data-go="#/simpan"] .jml'); if (nb) nb.textContent = tanda.length;
+  } else if (btn.dataset.aksi==='salin'){
+    const teks = `${h[1]}\n\n${h[2].replace(/[\[\]]/g,'')}\n\n(HR. ${NAMA[k]} No. ${h[0]})`;
+    navigator.clipboard.writeText(teks).then(()=>{ btn.textContent='Tersalin ✓'; setTimeout(()=>btn.textContent='Salin',1500) },
+      ()=>{ btn.textContent='Gagal menyalin' });
+  }
+});
+$('#lingkup').innerHTML += KITAB.map(b=>`<option value="${b.k}">${b.n}</option>`).join('');
+$('#formCari').onsubmit = e => { e.preventDefault(); const q=$('#q').value.trim(); if(q) location.hash='#/cari/'+$('#lingkup').value+'/'+encodeURIComponent(q); };
+$('#kecil').onclick = ()=>{ ukuran=Math.max(-4,ukuran-1); simpan.set('ukuran',ukuran); terapkanUkuran(); };
+$('#besar').onclick = ()=>{ ukuran=Math.min(8,ukuran+1); simpan.set('ukuran',ukuran); terapkanUkuran(); };
+$('#menu').onclick  = ()=>document.body.classList.toggle('menu-buka');
+$('#tirai').onclick = ()=>document.body.classList.remove('menu-buka');
+$('#tema').onclick  = ()=>{ const g=document.body.classList.toggle('gelap'); simpan.set('gelap',g); };
+router();
+siapkanOffline();
+</script>
+</body>
+</html>
