@@ -6,7 +6,8 @@
 <title>Pondok Pesantren Babussalam Tempurejo Jember Jawa Timur — Hadits 9 Imam</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikon-180.png">
-<link rel="icon" href="ikon-192.png">
+<link rel="icon" href="favicon.png" sizes="32x32">
+<link rel="icon" href="ikon-192.png" sizes="192x192">
 <meta name="theme-color" content="#1f6f54">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -79,8 +80,13 @@ nav{padding-top:max(10px,env(safe-area-inset-top))}
 .offline.galat{background:#fde8e4;color:#8a2a17}
 #menu{display:none}
 header h1{cursor:pointer}
-.pondok{text-align:center;background:var(--brand);color:#fff;border-radius:12px;padding:14px 12px;margin:0 0 14px;font-weight:700;font-size:19px;line-height:1.4}
-.pondok small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:4px}
+.pondok{text-align:center;background:var(--panel);border:1px solid var(--line);border-top:4px solid #c9a03a;border-radius:14px;padding:18px 12px 16px;margin:0 0 16px;color:var(--brand);font-weight:700;font-size:20px;line-height:1.4}
+.pondok img{display:block;width:min(220px,58vw);height:auto;margin:0 auto 10px}
+.pondok small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:6px}
+.pondok small::before{content:"";display:block;width:60px;height:2px;background:#c9a03a;margin:0 auto 8px}
+header h1{display:flex;align-items:center;gap:8px}
+header h1 .logo{height:34px;width:auto;flex:none}
+header h1 .jdl{min-width:0}
 #tirai{display:none}
 @media (max-width:760px){
   header{padding:8px 12px;gap:8px}
@@ -110,7 +116,7 @@ header h1{cursor:pointer}
 <body>
 <header>
   <button class="btn" id="menu" aria-label="Buka menu kitab">☰ Menu</button>
-  <h1 data-go="#/" title="Ke Beranda">Babussalam Hadits<small>Pondok Pesantren Babussalam Tempurejo Jember Jawa Timur</small></h1>
+  <h1 data-go="#/" title="Ke Beranda"><img class="logo" src="logo.png" alt=""><span class="jdl">Babussalam Hadits<small>Pondok Pesantren Babussalam Tempurejo Jember Jawa Timur</small></span></h1>
   <form class="cari" id="formCari">
     <input id="q" type="search" placeholder="Cari kata Indonesia atau Arab, mis. penjara orang mukmin / سجن المؤمن" autocomplete="off">
     <select id="lingkup" title="Cakupan pencarian">
@@ -231,7 +237,7 @@ function renderNav(aktif){
 function beranda(){
   renderNav('beranda');
   isi.innerHTML = `<div class="beranda">
-    <div class="pondok">Pondok Pesantren Babussalam<br>Tempurejo Jember Jawa Timur<small>Hadits 9 Imam · Arab · Terjemah Indonesia</small></div>
+    <div class="pondok"><img src="logo.png" alt="Logo Pondok Pesantren Babussalam">Pondok Pesantren Babussalam<br>Tempurejo Jember Jawa Timur<small>Hadits 9 Imam · Arab · Terjemah Indonesia</small></div>
     <h2 style="margin:0">Assalamu'alaikum</h2>
     <p style="color:var(--muted);margin:4px 0 0">Kumpulan hadits dari sembilan kitab induk, lengkap dengan teks Arab dan terjemah bahasa Indonesia. Bisa dipakai tanpa internet.</p>
     <div id="statusOffline"></div>
