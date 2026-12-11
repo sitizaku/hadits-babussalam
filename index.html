@@ -89,6 +89,13 @@ body.rawi-buka #panelRawi{transform:none}
 #panelRawi .tombolrawi a,#panelRawi .tombolrawi button{display:block;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none;font:inherit;font-size:14px;cursor:pointer}
 #panelRawi .tombolrawi a:hover,#panelRawi .tombolrawi button:hover{border-color:var(--brand);color:var(--brand)}
 #panelRawi .catatan{font-size:12.5px;color:var(--muted)}
+#panelRawi .gm{margin:4px 0 14px}
+#panelRawi .gm>b{color:var(--ink);font-size:14.5px}
+#panelRawi .gm-isi{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#panelRawi .nm-kecil,#panelRawi .nm-polos{font:inherit;font-size:13px;padding:3px 9px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--rawi);font-weight:600;cursor:pointer}
+#panelRawi .nm-kecil:hover{border-color:var(--brand)}
+#panelRawi .nm-polos{color:var(--ink);cursor:default;background:var(--brand-soft)}
+#panelRawi .nm-kecil small,#panelRawi .nm-polos small{color:var(--muted);font-weight:400}
 body.panel-lebar #panelRawi{width:min(560px,96vw)}
 .sanad{list-style:none;margin:6px 0 12px;padding:0;position:relative}
 .sanad li{position:relative;padding:0 0 14px 34px}
@@ -458,7 +465,31 @@ function router(){
 window.addEventListener('hashchange', router);
 
 /* ---------- aksi ---------- */
-function bukaRawi(nama){
+const kunciNama = n => n.toLowerCase().replace(/\s+(radh?iy?allahu|radliyallahu|rahimahullah)\b.*$/,'').replace(/[^a-z]/g,'');
+const UMUM_NAMA = new Set(['bapaknya','ayahnya','bapakku','ayahku','kakeknya','kakekku','seseorang','ibunya','ibuku','pamannya']);
+function guruMurid(nama){
+  const kk = kunciNama(nama), guru = new Map(), murid = new Map();
+  const tambah = (m, n) => { const k = kunciNama(n); if (!k || UMUM_NAMA.has(k)) return; const x = m.get(k) || {n, c:0}; x.c++; m.set(k, x); };
+  for (const b of KITAB){ const d = data[b.k]; if (!d) continue;
+    for (const h of d) for (const sg of segmen(h)){ const r = sg.n;
+      for (let i=0;i<r.length;i++) if (kunciNama(r[i])===kk){
+        if (i+1<r.length) tambah(guru, r[i+1]); else if (sg.nabi) tambah(guru, 'Rasulullah ﷺ');
+        if (i>0) tambah(murid, r[i-1]); else tambah(murid, imamDari(b.k));
+      } } }
+  const urut = m => [...m.values()].sort((a,b)=>b.c-a.c);
+  return {guru: urut(guru), murid: urut(murid)};
+}
+function daftarNama(arr, judul, ket){
+  if (!arr.length) return '';
+  const MAKS = 25;
+  const tombol = x => /^(Rasulullah|Imam )/.test(x.n) ? `<span class="nm-polos">${esc(x.n)} <small>${x.c}</small></span>`
+    : `<button class="nm-kecil" data-rawi="${esc(x.n)}">${esc(x.n)} <small>${x.c}</small></button>`;
+  return `<div class="gm"><b>${judul}</b> <span class="catatan">${ket}</span>
+    <div class="gm-isi">${arr.slice(0,MAKS).map(tombol).join('')}${arr.length>MAKS?`<span class="catatan">+${arr.length-MAKS} lainnya</span>`:''}</div></div>`;
+}
+let riwayatRawi = [];
+function bukaRawi(nama, mundur){
+  if (!mundur){ if (riwayatRawi[riwayatRawi.length-1]!==nama) riwayatRawi.push(nama); }
   const r = window.RAWI ? RAWI.cari(nama) : null;
   // hitung kemunculan di kitab yang sudah dimuat
   let jml = 0; const per = [];
@@ -475,7 +506,12 @@ function bukaRawi(nama){
       ${r.w?`<p class="wafat">Wafat: ${esc(r.w)}</p>`:''}<p>${esc(r.b)}</p>
       ${kunciBeda(nama,r.n)?`<p class="catatan">Tertulis di sanad: <b>${esc(nama)}</b></p>`:''}`;
   } else {
-    html = `<h3>${esc(nama)}</h3><p>Ringkasan biografi perawi ini belum tersedia di aplikasi. Gunakan tombol di bawah untuk mencari biografinya.</p>`;
+    html = `<h3>${esc(nama)}</h3><p class="catatan">Ringkasan riwayat hidup perawi ini belum ditulis di aplikasi, tetapi jalur periwayatannya bisa ditelusuri di bawah ini.</p>`;
+  }
+  if (!(r && r.umum)){
+    const gm = guruMurid(nama);
+    html += daftarNama(gm.guru, 'Guru-gurunya', '(ia meriwayatkan dari mereka · angka = jumlah hadits)')
+         +  daftarNama(gm.murid, 'Murid-muridnya', '(mereka meriwayatkan darinya)');
   }
   html += `<p class="catatan">${jml ? `Disebut dalam <b>${jml.toLocaleString('id')}</b> hadits di kitab yang sudah dimuat (${per.join(' · ')}).` : ''}</p>
     <div class="tombolrawi">
@@ -484,6 +520,7 @@ function bukaRawi(nama){
       <a href="https://www.google.com/search?q=${encodeURIComponent('biografi perawi hadits '+nama)}" target="_blank" rel="noopener">🌐 Cari biografi di Google</a>
     </div>
     <p class="catatan">Ringkasan di sini singkat. Untuk kajian, rujuk kitab rijal seperti Tahdzib al-Kamal, Tahdzib at-Tahdzib, dan al-Ishabah. Tombol Wikipedia dan Google butuh internet.</p>`;
+  if (riwayatRawi.length>1) html = `<button class="btn" id="kembaliRawi" style="margin:0 8px 12px 0">‹ ${esc(riwayatRawi[riwayatRawi.length-2])}</button>` + html;
   if (sanadTerakhir) html = `<button class="btn" id="kembaliSanad" style="margin-bottom:12px">‹ Kembali ke pohon sanad</button>` + html;
   judulPanel('BIOGRAFI PERAWI'); panel(html, false);
 }
@@ -492,11 +529,28 @@ const POHON_MAKS = 60;
 const imamDari = k => (KITAB.find(b=>b.k===k)?.imam||NAMA[k]).replace(/\s*\(.*\)/,'');
 const wafatImam = k => (KITAB.find(b=>b.k===k)?.imam.match(/\((.*)\)/)||[])[1]||'';
 // nama dalam [kurung siku] berurutan: guru imam → ... → sahabat
-function rantai(h){
-  const r = [];
-  for (const m of h[2].matchAll(/\[([^\]]{1,80})\]/g)){ const n=m[1].replace(/\s+(radh?iy?allahu|radliyallahu|rahimahullah)\b.*$/i,'').trim(); if (n && r[r.length-1]!==n) r.push(n); }
-  return r;
+// Pecah sanad menjadi jalur-jalur: jalur baru dimulai bila di antara dua nama ada
+// isi hadits (teks panjang / sabda Nabi) atau keterangan "jalur lain" (tahwil ح).
+const PEMISAH = /jalur lain|riwayat lain|sanad lain|sanad yang lain|bersabda|Rasulullah|Nabi shallallahu|Nabi ﷺ/i;
+const KE_NABI = /Nabi|Rasulullah|Rasul /;
+function segmen(h){
+  if (h[6]) return h[6];
+  const seg = h[6] = []; let cur = null, akhir = 0;
+  for (const m of h[2].matchAll(/\[([^\]]{1,80})\]/g)){
+    const n = m[1].replace(/\s+(radh?iy?allahu|radliyallahu|rahimahullah)\b.*$/i,'').trim();
+    const sela = h[2].slice(akhir, m.index); akhir = m.index + m[0].length;
+    if (!n) continue;
+    if (!cur || (cur.n.length && (sela.length > 130 || PEMISAH.test(sela)))){
+      if (cur) cur.nabi = KE_NABI.test(sela);
+      cur = {n:[], nabi:false}; seg.push(cur);
+    }
+    if (cur.n[cur.n.length-1] !== n) cur.n.push(n);
+  }
+  if (cur) cur.nabi = KE_NABI.test(h[2].slice(akhir, akhir+250));
+  return seg;
 }
+// jalur utama: guru imam → ... → sahabat
+function rantai(h){ const sg = segmen(h); return sg.length ? sg[0].n : []; }
 let sanadTerakhir = null;
 function panel(html, lebar){
   $('#isiRawi').innerHTML = html; $('#isiRawi').scrollTop = 0;
@@ -506,7 +560,7 @@ function panel(html, lebar){
 function judulPanel(t){ $('#panelRawi .kepala b').textContent = t; }
 function bukaSanad(k, h){
   const r = rantai(h);
-  sanadTerakhir = ()=>bukaSanad(k,h);
+  sanadTerakhir = ()=>bukaSanad(k,h); riwayatRawi = [];
   const naik = [...r].reverse();   // dari sahabat turun ke guru imam
   const li = (cls, no, nama, ket, klik) => `<li class="${cls}"><span class="bulat">${no}</span>
       ${klik?`<button class="nm" data-rawi="${esc(nama)}">${esc(nama)}</button>`:`<span class="nm">${esc(nama)}</span>`}
@@ -523,6 +577,7 @@ function bukaSanad(k, h){
         return li('', i+1, n, ket, true); }).join('')}
       ${li('imam','✎',imamDari(k),'Penyusun kitab'+(wafatImam(k)?' · '+esc(wafatImam(k)):'') ,false)}
     </ol>
+    ${segmen(h).length>1?`<p class="catatan">Hadits ini juga punya ${segmen(h).length-1} jalur sanad lain di terjemahannya. Yang digambar di atas adalah jalur pertama.</p>`:''}
     <p class="catatan">Jumlah perawi: ${r.length} orang. Jika di sanad ada tanda pindah jalur (ح) atau kata seperti “ayahnya”, urutannya dibaca seperti tertulis di terjemahan, jadi perlu dicocokkan dengan teks Arab.</p>`;
   }
   judulPanel('POHON SANAD'); panel(html, false);
@@ -543,19 +598,20 @@ function bukaPohonGabung(hasil){
   const gambar = node => `<ul>${[...node.anak.values()].sort((a,b)=>b.jml-a.jml).map(c=>`<li><span class="simpul">
       <button class="nm" data-rawi="${esc(c.nama)}">${esc(c.nama)}</button>${c.jml>1?`<span class="jl">${c.jml} jalur</span>`:''}
       ${c.ujung.map(u=>`<span class="ujung">✎ ${esc(u)}</span>`).join('')}</span>${c.anak.size?gambar(c):''}</li>`).join('')}</ul>`;
-  sanadTerakhir = ()=>bukaPohonGabung(hasil);
+  sanadTerakhir = ()=>bukaPohonGabung(hasil); riwayatRawi = [];
   const html = `<h3>Pohon sanad gabungan</h3>
     <p class="catatan">Gabungan jalur ${daftar.length} hadits dari hasil pencarian${hasil.length>POHON_MAKS?` (dari ${hasil.length.toLocaleString('id')} hasil, ditampilkan ${POHON_MAKS} teratas)`:''}. Dari Nabi ﷺ bercabang ke para sahabat, lalu turun ke para perawi sampai penyusun kitab (✎). Perawi yang sama digabung menjadi satu cabang.</p>
     <ul class="pohon"><li><span class="simpul"><span class="nm akar">Rasulullah ﷺ</span></span>${gambar(akar)}</li></ul>`;
   judulPanel('POHON SANAD'); panel(html, true);
 }
 function kunciBeda(a,b){ const k=s=>s.toLowerCase().replace(/[^a-z]/g,''); return k(a)!==k(b); }
-function tutupRawi(){ sanadTerakhir = null; document.body.classList.remove('rawi-buka'); $('#panelRawi').setAttribute('aria-hidden','true'); }
+function tutupRawi(){ sanadTerakhir = null; riwayatRawi = []; document.body.classList.remove('rawi-buka'); $('#panelRawi').setAttribute('aria-hidden','true'); }
 document.addEventListener('keydown', e=>{ if (e.key==='Escape') tutupRawi(); });
 document.addEventListener('click', e=>{
   const rw = e.target.closest('[data-rawi]');
-  if (rw){ e.preventDefault(); if (!rw.closest('#panelRawi')) sanadTerakhir = null; bukaRawi(rw.dataset.rawi); return; }
-  if (e.target.closest('#kembaliSanad')){ sanadTerakhir && sanadTerakhir(); return; }
+  if (rw){ e.preventDefault(); if (!rw.closest('#panelRawi')){ sanadTerakhir = null; riwayatRawi = []; } bukaRawi(rw.dataset.rawi); return; }
+  if (e.target.closest('#kembaliRawi')){ riwayatRawi.pop(); bukaRawi(riwayatRawi[riwayatRawi.length-1], true); return; }
+  if (e.target.closest('#kembaliSanad')){ riwayatRawi = []; sanadTerakhir && sanadTerakhir(); return; }
   if (e.target.closest('#pohonGabung')){ hasilTerakhir && bukaPohonGabung(hasilTerakhir.hasil); return; }
   if (e.target.closest('#tutupRawi') || e.target.id==='tiraiRawi'){ tutupRawi(); return; }
   const go = e.target.closest('[data-go]');
