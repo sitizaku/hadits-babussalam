@@ -89,6 +89,28 @@ body.rawi-buka #panelRawi{transform:none}
 #panelRawi .tombolrawi a,#panelRawi .tombolrawi button{display:block;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none;font:inherit;font-size:14px;cursor:pointer}
 #panelRawi .tombolrawi a:hover,#panelRawi .tombolrawi button:hover{border-color:var(--brand);color:var(--brand)}
 #panelRawi .catatan{font-size:12.5px;color:var(--muted)}
+body.panel-lebar #panelRawi{width:min(560px,96vw)}
+.sanad{list-style:none;margin:6px 0 12px;padding:0;position:relative}
+.sanad li{position:relative;padding:0 0 14px 34px}
+.sanad li::before{content:"";position:absolute;left:11px;top:24px;bottom:-2px;width:2px;background:var(--brand-soft)}
+.sanad li:last-child::before{display:none}
+.sanad .bulat{position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.sanad .nabi .bulat{background:#c9962b}
+.sanad .imam .bulat{background:var(--muted)}
+.sanad .nm{font-weight:600;color:var(--rawi);background:none;border:0;padding:2px 0;font:inherit;font-weight:600;cursor:pointer;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+.sanad .nabi .nm,.sanad .imam .nm{color:var(--ink);text-decoration:none;cursor:default}
+.sanad .ket{display:block;font-size:12.5px;color:var(--muted)}
+.pohon,.pohon ul{list-style:none;margin:0;padding:0}
+.pohon ul{margin-left:12px;padding-left:14px;border-left:2px solid var(--brand-soft)}
+.pohon li{position:relative;margin:6px 0}
+.pohon ul>li::before{content:"";position:absolute;left:-14px;top:13px;width:12px;height:2px;background:var(--brand-soft)}
+.pohon .simpul{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pohon .nm{font-weight:600;color:var(--rawi);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pohon .nm:hover{border-color:var(--brand)}
+.pohon .akar{background:#c9962b;color:#fff;border-color:#c9962b;cursor:default}
+.pohon .jl{font-size:11.5px;color:var(--muted)}
+.pohon .ujung{font-size:12.5px;color:var(--muted);background:var(--brand-soft);border-radius:8px;padding:2px 8px}
+.tombol-pohon{margin:-4px 0 14px}
 mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 .halaman{display:flex;gap:6px;align-items:center;justify-content:center;margin:18px 0;max-width:980px}
 .kosong{color:var(--muted);text-align:center;padding:60px 20px;max-width:980px}
@@ -254,6 +276,7 @@ function kartu(k, h, kataId){
   return `<article class="kartu" data-id="${id}">
     <div class="kepala">
       <span class="lencana">${esc(NAMA[k])} · No. ${h[0]}</span><span class="sp"></span>
+      <button class="ikon" data-aksi="sanad" title="Lihat pohon sanad hadits ini">🌳 Sanad</button>
       <button class="ikon" data-aksi="salin">Salin</button>
       <button class="ikon ${on?'on':''}" data-aksi="tanda">${on?'★ Tersimpan':'☆ Simpan'}</button>
     </div>
@@ -396,6 +419,7 @@ async function cari(lingkup, q, hal){
     <div class="bar"><h2>Hasil pencarian: “${esc(q)}”</h2>
       <span class="info">${hasil.length.toLocaleString('id')} hadits ditemukan${lingkup==='semua'?'':' di '+esc(NAMA[lingkup])}</span></div>
     ${hasil.length ? `<p class="info" style="margin-top:-8px">${Object.entries(perKitab).map(([k,n])=>`${esc(NAMA[k])}: ${n}`).join(' · ')}</p>` : ''}
+    ${hasil.length>1 ? `<div class="tombol-pohon"><button class="btn" id="pohonGabung">🌳 Pohon sanad gabungan (${Math.min(hasil.length,POHON_MAKS)} hadits)</button></div>` : ''}
     ${hasil.length ? hasil.slice((hal-1)*PER_HAL, hal*PER_HAL).map(r=>kartu(r.k, r.h, kataId)).join('')
                    : `<div class="kosong">Tidak ada hadits yang cocok. Coba kata lain, atau ketik dalam huruf Arab tanpa harakat.</div>`}
     ${pager(hal,total,p=>'#/cari/'+lingkup+'/'+encodeURIComponent(q)+'/'+p)}`;
@@ -453,15 +477,79 @@ function bukaRawi(nama){
       <a href="https://www.google.com/search?q=${encodeURIComponent('biografi perawi hadits '+nama)}" target="_blank" rel="noopener">🌐 Cari biografi di Google</a>
     </div>
     <p class="catatan">Ringkasan di sini singkat. Untuk kajian, rujuk kitab rijal seperti Tahdzib al-Kamal, Tahdzib at-Tahdzib, dan al-Ishabah. Tombol Wikipedia dan Google butuh internet.</p>`;
+  if (sanadTerakhir) html = `<button class="btn" id="kembaliSanad" style="margin-bottom:12px">‹ Kembali ke pohon sanad</button>` + html;
+  judulPanel('BIOGRAFI PERAWI'); panel(html, false);
+}
+/* ---------- pohon sanad ---------- */
+const POHON_MAKS = 60;
+const imamDari = k => (KITAB.find(b=>b.k===k)?.imam||NAMA[k]).replace(/\s*\(.*\)/,'');
+const wafatImam = k => (KITAB.find(b=>b.k===k)?.imam.match(/\((.*)\)/)||[])[1]||'';
+// nama dalam [kurung siku] berurutan: guru imam → ... → sahabat
+function rantai(h){
+  const r = [];
+  for (const m of h[2].matchAll(/\[([^\]]{1,80})\]/g)){ const n=m[1].replace(/\s+(radh?iy?allahu|radliyallahu|rahimahullah)\b.*$/i,'').trim(); if (n && r[r.length-1]!==n) r.push(n); }
+  return r;
+}
+let sanadTerakhir = null;
+function panel(html, lebar){
   $('#isiRawi').innerHTML = html; $('#isiRawi').scrollTop = 0;
+  document.body.classList.toggle('panel-lebar', !!lebar);
   document.body.classList.add('rawi-buka'); $('#panelRawi').setAttribute('aria-hidden','false');
 }
+function judulPanel(t){ $('#panelRawi .kepala b').textContent = t; }
+function bukaSanad(k, h){
+  const r = rantai(h);
+  sanadTerakhir = ()=>bukaSanad(k,h);
+  const naik = [...r].reverse();   // dari sahabat turun ke guru imam
+  const li = (cls, no, nama, ket, klik) => `<li class="${cls}"><span class="bulat">${no}</span>
+      ${klik?`<button class="nm" data-rawi="${esc(nama)}">${esc(nama)}</button>`:`<span class="nm">${esc(nama)}</span>`}
+      ${ket?`<span class="ket">${ket}</span>`:''}</li>`;
+  let html = `<h3>${esc(NAMA[k])} · No. ${h[0]}</h3>`;
+  if (!r.length){
+    html += `<p>Nama-nama perawi hadits ini tidak ditandai di data, jadi pohon sanadnya belum bisa dibuat.</p>`;
+  } else {
+    html += `<p class="catatan">Urutan dari Nabi ﷺ turun sampai ke penyusun kitab. Klik nama untuk melihat biografinya.</p>
+    <ol class="sanad">
+      ${li('nabi','ﷺ','Rasulullah ﷺ','Sumber hadits',false)}
+      ${naik.map((n,i)=>{ const b = window.RAWI && RAWI.cari(n);
+        const ket = i===0 ? 'Perawi pertama (yang mendengar langsung)' + (b&&b.t?' · '+esc(b.t):'') : (b&&b.t?esc(b.t):'');
+        return li('', i+1, n, ket, true); }).join('')}
+      ${li('imam','✎',imamDari(k),'Penyusun kitab'+(wafatImam(k)?' · '+esc(wafatImam(k)):'') ,false)}
+    </ol>
+    <p class="catatan">Jumlah perawi: ${r.length} orang. Jika di sanad ada tanda pindah jalur (ح) atau kata seperti “ayahnya”, urutannya dibaca seperti tertulis di terjemahan, jadi perlu dicocokkan dengan teks Arab.</p>`;
+  }
+  judulPanel('POHON SANAD'); panel(html, false);
+}
+function bukaPohonGabung(hasil){
+  const akar = {anak:new Map(), ujung:[]};
+  const kunci = n => n.toLowerCase().replace(/[^a-z]/g,'');
+  const daftar = hasil.slice(0, POHON_MAKS);
+  for (const {k,h} of daftar){
+    let node = akar;
+    for (const n of [...rantai(h)].reverse()){
+      const kk = kunci(n);
+      if (!node.anak.has(kk)) node.anak.set(kk,{nama:n,anak:new Map(),ujung:[],jml:0});
+      node = node.anak.get(kk); node.jml++;
+    }
+    node.ujung.push(`${imamDari(k)} No. ${h[0]}`);
+  }
+  const gambar = node => `<ul>${[...node.anak.values()].sort((a,b)=>b.jml-a.jml).map(c=>`<li><span class="simpul">
+      <button class="nm" data-rawi="${esc(c.nama)}">${esc(c.nama)}</button>${c.jml>1?`<span class="jl">${c.jml} jalur</span>`:''}
+      ${c.ujung.map(u=>`<span class="ujung">✎ ${esc(u)}</span>`).join('')}</span>${c.anak.size?gambar(c):''}</li>`).join('')}</ul>`;
+  sanadTerakhir = ()=>bukaPohonGabung(hasil);
+  const html = `<h3>Pohon sanad gabungan</h3>
+    <p class="catatan">Gabungan jalur ${daftar.length} hadits dari hasil pencarian${hasil.length>POHON_MAKS?` (dari ${hasil.length.toLocaleString('id')} hasil, ditampilkan ${POHON_MAKS} teratas)`:''}. Dari Nabi ﷺ bercabang ke para sahabat, lalu turun ke para perawi sampai penyusun kitab (✎). Perawi yang sama digabung menjadi satu cabang.</p>
+    <ul class="pohon"><li><span class="simpul"><span class="nm akar">Rasulullah ﷺ</span></span>${gambar(akar)}</li></ul>`;
+  judulPanel('POHON SANAD'); panel(html, true);
+}
 function kunciBeda(a,b){ const k=s=>s.toLowerCase().replace(/[^a-z]/g,''); return k(a)!==k(b); }
-function tutupRawi(){ document.body.classList.remove('rawi-buka'); $('#panelRawi').setAttribute('aria-hidden','true'); }
+function tutupRawi(){ sanadTerakhir = null; document.body.classList.remove('rawi-buka'); $('#panelRawi').setAttribute('aria-hidden','true'); }
 document.addEventListener('keydown', e=>{ if (e.key==='Escape') tutupRawi(); });
 document.addEventListener('click', e=>{
   const rw = e.target.closest('[data-rawi]');
-  if (rw){ e.preventDefault(); bukaRawi(rw.dataset.rawi); return; }
+  if (rw){ e.preventDefault(); if (!rw.closest('#panelRawi')) sanadTerakhir = null; bukaRawi(rw.dataset.rawi); return; }
+  if (e.target.closest('#kembaliSanad')){ sanadTerakhir && sanadTerakhir(); return; }
+  if (e.target.closest('#pohonGabung')){ hasilTerakhir && bukaPohonGabung(hasilTerakhir.hasil); return; }
   if (e.target.closest('#tutupRawi') || e.target.id==='tiraiRawi'){ tutupRawi(); return; }
   const go = e.target.closest('[data-go]');
   if (go && go.closest('#panelRawi')) tutupRawi();
@@ -469,6 +557,7 @@ document.addEventListener('click', e=>{
   const btn = e.target.closest('[data-aksi]'); if (!btn) return;
   const id = btn.closest('.kartu').dataset.id; const [k,n] = id.split(':');
   const h = data[k].find(r=>r[0]==n);
+  if (btn.dataset.aksi==='sanad'){ bukaSanad(k, h); return; }
   if (btn.dataset.aksi==='tanda'){
     tanda = tanda.includes(id) ? tanda.filter(t=>t!==id) : [...tanda, id];
     simpan.set('tanda', tanda);
