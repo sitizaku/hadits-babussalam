@@ -1,5 +1,5 @@
 // Service worker: menyimpan aplikasi + data kitab di perangkat agar bisa dibuka offline.
-const SHELL = 'bs-shell-v11';
+const SHELL = 'bs-shell-v12';
 const DATA  = 'bs-data-v1';           // diisi oleh halaman (lihat index.html), tidak dihapus saat update
 const FILE_SHELL = ['./', './index.html', './manifest.webmanifest', './ikon-180.png', './ikon-192.png', './ikon-512.png', './ikon-maskable-512.png', './logo.png', './favicon.png', './rawi.js'];
 
@@ -26,17 +26,19 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(req, {ignoreSearch: true}).then(r => r || fetch(req)));
     return;
   }
-  // Halaman & berkas aplikasi: langsung dari simpanan (cepat walau tanpa internet),
-  // sambil diam-diam mengambil versi baru bila ada internet.
-  e.respondWith(
-    caches.match(req, {ignoreSearch: true}).then(simpan => {
-      const segar = fetch(req).then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(SHELL).then(c => c.put(req, copy)); }
-        return res;
-      }).catch(() => null);
-      if (simpan) { e.waitUntil(segar); return simpan; }
-      return segar.then(r => r ||
-        (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()));
-    })
-  );
+  // Halaman & berkas aplikasi: ambil versi terbaru dulu bila ada internet
+  // (paling lama 4 detik), kalau gagal pakai yang tersimpan agar tetap bisa offline.
+  e.respondWith((async () => {
+    const simpan = await caches.match(req, {ignoreSearch: true});
+    const segar = fetch(req, {cache: 'no-cache'}).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(SHELL).then(c => c.put(req, copy)); }
+      return res;
+    });
+    try {
+      return await (simpan ? Promise.race([segar, new Promise((_, t) => setTimeout(t, 4000))]) : segar);
+    } catch (_) {
+      if (simpan) return simpan;
+      return (req.mode === 'navigate' && await caches.match('./index.html')) || Response.error();
+    }
+  })());
 });

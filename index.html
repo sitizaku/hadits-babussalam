@@ -329,7 +329,14 @@ function setOffline(x){ Object.assign(offline,x); tampilOffline();
 async function siapkanOffline(){
   if (!('serviceWorker' in navigator) || !window.caches || !window.isSecureContext){ setOffline({status:'takdidukung'}); return; }
   try{
-    await navigator.serviceWorker.register('sw.js');
+    // muat ulang sekali saat versi aplikasi baru aktif
+    if (navigator.serviceWorker.controller){
+      let sudah=false;
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!sudah){ sudah=true; location.reload(); } });
+    }
+    const reg = await navigator.serviceWorker.register('sw.js', {updateViaCache:'none'});
+    reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') reg.update().catch(()=>{}); });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
     const c = await caches.open(CACHE_DATA);
     let selesai = 0;
